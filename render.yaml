@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: ofi-aip-api
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTH_SECURE_COOKIES
+        value: "true"
+      - key: AUTH_SESSION_HOURS
+        value: "12"
+      - key: CORS_ORIGINS
+        value: https://ofi-aip-nadp.pages.dev
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: UPLOAD_DIR
+        value: /tmp/ofi-aip-uploads
+      - key: DATABASE_URL
+        sync: false
