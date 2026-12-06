@@ -60,7 +60,7 @@ The API container applies database migrations on startup. The account command pr
 
 The API can be deployed to Render, with PostgreSQL on Neon and the frontend on Cloudflare Pages. The Render blueprint is in `render.yaml`. Configure `DATABASE_URL` on Render with the Neon pooled connection string (`postgresql+psycopg://...`) and use a direct Neon connection string only for one-off migrations. The API container applies Alembic migrations when it starts.
 
-For Cloudflare Pages, connect this repository with `frontend` as the root directory, `npm ci` as the build command, and `dist` as the build output directory. Set the Pages Function environment variable `API_ORIGIN` to the Render service origin, such as `https://ofi-aip-api.onrender.com`. The Pages Function proxies `/api/*` through the frontend origin so the secure, HTTP-only login cookie remains same-site.
+For Cloudflare Pages, use `frontend` as the root directory, `npm run build` as the build command, and `dist` as the build output directory. `frontend/wrangler.toml` sets the Pages Function variable `API_ORIGIN` to the Render service origin (`https://nadp.onrender.com`) and identifies the Pages project. The Pages Function proxies `/api/*` through the frontend origin so the secure, HTTP-only login cookie remains same-site.
 
 The Render blueprint assumes the Pages hostname `https://ofi-aip-nadp.pages.dev`; update `CORS_ORIGINS` in Render if the Pages project uses another hostname. Create the first application account through the Render service shell with `python -m app.auth_admin create-user --email <email>`. Run `py scripts\seed_demo.py` in the deployed API environment to load the synthetic demo records.
 
