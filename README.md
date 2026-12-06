@@ -62,7 +62,7 @@ The API can be deployed to Render, with PostgreSQL on Neon and the frontend on C
 
 For Cloudflare Pages, use `frontend` as the root directory, `npm run build` as the build command, and `dist` as the build output directory. `frontend/wrangler.toml` sets the Pages Function variable `API_ORIGIN` to the Render service origin (`https://nadp.onrender.com`) and identifies the Pages project. The Pages Function proxies `/api/*` through the frontend origin so the secure, HTTP-only login cookie remains same-site.
 
-The Render blueprint assumes the Pages hostname `https://ofi-aip-nadp.pages.dev`; update `CORS_ORIGINS` in Render if the Pages project uses another hostname. Create the first application account through the Render service shell with `python -m app.auth_admin create-user --email <email>`. Run `py scripts\seed_demo.py` in the deployed API environment to load the synthetic demo records.
+The Render blueprint assumes the Pages hostname `https://ofi-aip-nadp.pages.dev`; update `CORS_ORIGINS` in Render if the Pages project uses another hostname. Set `PUBLIC_DEMO_READ_ONLY=true` to allow unauthenticated visitors to view and export the shared synthetic workspace. The container seeds the synthetic demo records at startup in this mode. Anonymous API requests can use `GET` and `HEAD`; write requests still require an authenticated editor. Set the flag to `false` for a private deployment, then create an application account with `python -m app.auth_admin create-user --email <email>` in the API environment.
 
 This is a public portfolio prototype, not a production customer-data service. Render's free service uses ephemeral local storage, so uploaded file bytes are not durable across redeploys or restarts. Do not upload real customer, personal, confidential, or operational files.
 
@@ -75,7 +75,7 @@ py scripts\seed_demo.py
 
 ## Safety boundary
 
-All records are synthetic. Login protects the API, and read-only accounts can view the shared workspace without changing it; there is no per-project data separation. Public registration, email verification, and password-reset emails are not implemented. The local attachment store is a prototype, not a production customer-file gateway: it has no malware scanning or enterprise access controls. Do not upload real customer, personal, confidential, or operational files. This application is not a CAD authoring system, engineering source-of-record system, or evidence of an actual offshore customer deployment.
+All records are synthetic. With `PUBLIC_DEMO_READ_ONLY=true`, the shared workspace is publicly viewable and exportable, while anonymous writes are rejected; there is no per-project data separation. Disable the flag to require login for all API access. Public registration, email verification, and password-reset emails are not implemented. The local attachment store is a prototype, not a production customer-file gateway: it has no malware scanning or enterprise access controls. Do not upload real customer, personal, confidential, or operational files. This application is not a CAD authoring system, engineering source-of-record system, or evidence of an actual offshore customer deployment.
 
 ## Testing
 

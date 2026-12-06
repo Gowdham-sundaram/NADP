@@ -88,3 +88,22 @@ def test_read_only_account_can_read_but_cannot_change_demo_data(monkeypatch):
     denied = client.post("/api/v1/demo/seed")
     assert denied.status_code == 403
     assert denied.json() == {"detail": "This account has read-only access."}
+
+
+def test_public_demo_allows_anonymous_reads_but_denies_writes(monkeypatch):
+    Base.metadata.create_all(bind=engine)
+    monkeypatch.setattr(settings, "app_env", "local")
+    monkeypatch.setattr(settings, "public_demo_read_only", True)
+    client = TestClient(app)
+
+    session = client.get("/api/v1/auth/session")
+    assert session.status_code == 200
+    assert session.json()["user"] == {
+        "id": "public-demo",
+        "email": "Public demo",
+        "role": "read_only",
+        "is_guest": True,
+    }
+    assert session.headers["cache-control"] == "no-store"
+    assert client.get("/api/v1/projects").status_code == 200
+    assert client.post("/api/v1/demo/seed").status_code == 401

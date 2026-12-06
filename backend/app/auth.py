@@ -167,6 +167,15 @@ def current_session(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
     user = get_authenticated_user(request.cookies.get(AUTH_COOKIE_NAME))
     if not user:
+        if settings.public_demo_read_only:
+            return {
+                "user": {
+                    "id": "public-demo",
+                    "email": "Public demo",
+                    "role": "read_only",
+                    "is_guest": True,
+                }
+            }
         raise HTTPException(status_code=401, detail="Not authenticated.")
     return {"user": asdict(user)}
 

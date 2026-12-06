@@ -11,7 +11,7 @@ const LocationMap = lazy(() => import("./LocationMap"));
 const ModelPreview = lazy(() => import("./ModelPreview"));
 
 type Health = { status: string; database: string; environment: string };
-type AuthUser = { id: string; email: string; role: "editor" | "read_only" };
+type AuthUser = { id: string; email: string; role: "editor" | "read_only"; is_guest?: boolean };
 type AuthResponse = { user: AuthUser };
 type Project = { id: string; name: string; code: string; phase: string; status: string; target_go_live?: string | null };
 type DataPackage = { name: string; type: string; status: string; due_date: string | null };
@@ -382,11 +382,17 @@ export default function App() {
           <div className="topbar-actions">
             <span className="connection-indicator"><i />{health ? "Connected" : loading ? "Connecting" : "Offline"}</span>
             {authUser.role === "read_only" && <span className="access-mode-badge">READ ONLY</span>}
-            <span className="user-avatar">{authUser.email.slice(0, 2).toUpperCase()}</span>
-            <span className="user-label"><strong>{authUser.email}</strong><small>{authUser.role === "read_only" ? "Read-only access" : "Signed in"}</small></span>
-            <button className="auth-signout" type="button" onClick={() => void signOut()} disabled={authBusy}>
-              {authBusy ? "Signing out…" : "Sign out"}
-            </button>
+            <span className="user-avatar">{(authUser.is_guest ? "PD" : authUser.email.slice(0, 2)).toUpperCase()}</span>
+            <span className="user-label"><strong>{authUser.is_guest ? "Public demo" : authUser.email}</strong><small>{authUser.role === "read_only" ? "Read-only access" : "Signed in"}</small></span>
+            {authUser.is_guest ? (
+              <button className="auth-signout" type="button" onClick={() => { setAuthUser(null); setAuthError(""); }}>
+                Admin sign in
+              </button>
+            ) : (
+              <button className="auth-signout" type="button" onClick={() => void signOut()} disabled={authBusy}>
+                {authBusy ? "Signing out…" : "Sign out"}
+              </button>
+            )}
             {authActionError && <span className="auth-inline-error" role="alert">{authActionError}</span>}
           </div>
         </header>
@@ -413,7 +419,11 @@ export default function App() {
             <span className="demo-banner-status">API {health?.status ?? (loading ? "connecting" : "unavailable")}</span>
           </div>
           {authUser.role === "read_only" && (
-            <div className="read-only-notice" role="status">Read-only account: you can view and export records, but changes are disabled.</div>
+            <div className="read-only-notice" role="status">
+              {authUser.is_guest
+                ? "Public demo access: you can view and export synthetic records; changes are disabled."
+                : "Read-only account: you can view and export records, but changes are disabled."}
+            </div>
           )}
 
           {error && (

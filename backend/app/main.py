@@ -70,6 +70,8 @@ async def require_authenticated_session(request: Request, call_next):
         return await call_next(request)
     user = get_authenticated_user(request.cookies.get(AUTH_COOKIE_NAME))
     if not user:
+        if settings.public_demo_read_only and request.method in {"GET", "HEAD"}:
+            return await call_next(request)
         return JSONResponse(status_code=401, content={"detail": "Not authenticated."})
     if (
         user.role == "read_only"

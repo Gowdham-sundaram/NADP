@@ -11,5 +11,5 @@ COPY sample-data ./sample-data
 COPY scripts ./scripts
 
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "alembic upgrade head && if [ \"${PUBLIC_DEMO_READ_ONLY:-false}\" = \"true\" ]; then python scripts/seed_demo.py; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 

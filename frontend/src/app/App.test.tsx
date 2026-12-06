@@ -142,6 +142,31 @@ describe("App", () => {
     vi.unstubAllGlobals();
   });
 
+  it("opens the public demo as a read-only guest without making writes", async () => {
+    const requests: Array<{ path: string; method: string }> = [];
+    const guest = { id: "public-demo", email: "Public demo", role: "read_only", is_guest: true };
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      requests.push({ path, method: (init?.method ?? "GET").toUpperCase() });
+      if (path.endsWith("/auth/session")) {
+        return { ok: true, json: async () => ({ user: guest }), text: async () => "" } as Response;
+      }
+      const payload = path.endsWith("/health")
+        ? { status: "healthy", database: "PostgreSQL", environment: "production" }
+        : path.endsWith("/projects") ? [] : {};
+      return { ok: true, json: async () => payload, text: async () => "" } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    expect(await screen.findByText("Public demo access: you can view and export synthetic records; changes are disabled.")).not.toBeNull();
+    expect(screen.getByText("READ ONLY")).not.toBeNull();
+    expect(requests.some(({ method }) => method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Admin sign in" }));
+    expect(await screen.findByRole("heading", { name: "Sign in" })).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("navigates into onboarding and the mapped CSV intake workflow", async () => {
     const project = {
       id: "workflow-project",

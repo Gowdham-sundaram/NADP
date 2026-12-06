@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 25
     auth_session_hours: int = Field(default=12, ge=1, le=168)
     auth_secure_cookies: bool | None = None
+    public_demo_read_only: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
