@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import WorkflowWorkspace from "./WorkflowWorkspace";
 
 afterEach(cleanup);
 
@@ -164,6 +165,64 @@ describe("App", () => {
     expect(requests.some(({ method }) => method === "POST")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Admin sign in" }));
     expect(await screen.findByRole("heading", { name: "Sign in" })).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a synthetic AutoCAD preview to read-only users without importing it", async () => {
+    const requests: Array<{ path: string; method: string }> = [];
+    const samplePreview = {
+      id: "synthetic-demo-sample",
+      status: "Extracted",
+      file_name: "naoo_demo_platform_layout.dxf",
+      line_count: 1,
+      polyline_count: 0,
+      text_count: 0,
+      unsupported_count: 0,
+      limitations: "Synthetic read-only sample.",
+      entities: [{
+        type: "LINE",
+        handle: "1",
+        layer: "LAYOUT",
+        geometry: { start: [0, 0], end: [10, 10] },
+        label: "",
+      }],
+      truncated: false,
+    };
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      requests.push({ path, method: (init?.method ?? "GET").toUpperCase() });
+      const payload = path.endsWith("/dxf")
+        ? []
+        : path.endsWith("/dxf/sample") ? samplePreview
+          : path.endsWith("/model") ? {
+            model: { id: "model-1", name: "Synthetic platform", file_name: null, format: "GLB", status: "Ready", specialist_status: "Pending", customer_review_status: "Pending" },
+            components: [], placement: null, positioned_assets: [], tasks: [], limitations: "Synthetic sample only.",
+          }
+            : {};
+      return { ok: true, json: async () => payload, text: async () => "" } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <WorkflowWorkspace
+        active="location"
+        projectId="demo-project"
+        projectName="Synthetic demo project"
+        assets={[]}
+        coordinates={null}
+        onRefresh={vi.fn()}
+        onNavigate={vi.fn()}
+        onProjectSelected={vi.fn()}
+        readOnly
+      />,
+    );
+
+    expect(await screen.findByText("naoo_demo_platform_layout.dxf")).not.toBeNull();
+    expect(screen.getByRole("img", { name: "Limited DXF line and label preview" })).not.toBeNull();
+    expect(screen.getByText("Read-only view: synthetic drawing preview is available; importing and mapping are disabled.")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Import synthetic DXF sample" })).toBeNull();
+    expect(requests.some(({ path }) => path.endsWith("/dxf/sample"))).toBe(true);
+    expect(requests.every(({ method }) => method === "GET")).toBe(true);
     vi.unstubAllGlobals();
   });
 

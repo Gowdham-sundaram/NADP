@@ -267,6 +267,9 @@ export default function App() {
           if (dxfBatches.length) {
             const preview = await api<DxfDetail>(`/projects/${project.id}/dxf/${dxfBatches[0].id}`);
             if (active) setDxfPreview(preview);
+          } else {
+            const preview = await api<DxfDetail>(`/projects/${project.id}/dxf/sample`);
+            if (active) setDxfPreview(preview);
           }
         } catch (reason) {
           if (active) setDxfPreviewError(reason instanceof Error ? reason.message : "Unable to load the 2D drawing preview.");
@@ -740,6 +743,7 @@ export default function App() {
             coordinates={coordinates}
             onRefresh={() => setRefreshKey((key) => key + 1)}
             onNavigate={setActiveSection}
+            readOnly={authUser.role === "read_only"}
             onProjectSelected={(newProjectId) => {
               setSelectedProjectId(newProjectId);
               setActiveSection("implementation");

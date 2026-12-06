@@ -45,6 +45,9 @@ APP_ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ROOT = APP_ROOT.parent if (APP_ROOT.parent / "sample-data").is_dir() else APP_ROOT
 SYNTHETIC_SAMPLE_NAME = "naoo_demo_platform.glb"
 SYNTHETIC_SAMPLE_PATH = PROJECT_ROOT / "sample-data" / "model" / SYNTHETIC_SAMPLE_NAME
+SYNTHETIC_DXF_SAMPLE_NAME = "naoo_demo_platform_layout.dxf"
+SYNTHETIC_DXF_SAMPLE_PATH = PROJECT_ROOT / "sample-data" / "engineering" / SYNTHETIC_DXF_SAMPLE_NAME
+DXF_LIMITATIONS = "Limited extraction supports LINE, POLYLINE/LWPOLYLINE and TEXT/MTEXT only."
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -648,12 +651,11 @@ def health():
 
 @app.get("/api/v1/samples/naoo_demo_platform_layout.dxf")
 def get_synthetic_dxf_sample():
-    sample_path = PROJECT_ROOT / "sample-data" / "engineering" / "naoo_demo_platform_layout.dxf"
-    if not sample_path.is_file():
+    if not SYNTHETIC_DXF_SAMPLE_PATH.is_file():
         raise HTTPException(status_code=404, detail="Synthetic DXF sample is unavailable")
     return FileResponse(
-        sample_path,
-        filename=sample_path.name,
+        SYNTHETIC_DXF_SAMPLE_PATH,
+        filename=SYNTHETIC_DXF_SAMPLE_NAME,
         media_type="application/dxf",
         headers={"X-Content-Type-Options": "nosniff"},
     )
@@ -1965,6 +1967,44 @@ def update_asset_location(project_id: str, payload: AssetLocationUpdate, db: Ses
     }
 
 
+def parse_dxf_content(
+    content: bytes,
+) -> tuple[int, int, int, int, list[tuple[str, str, str, dict[str, object], str]]]:
+    try:
+        import ezdxf
+
+        doc = ezdxf.read(io.StringIO(content.decode("ascii")))
+        modelspace = doc.modelspace()
+    except Exception as exc:
+        raise ValueError(type(exc).__name__) from exc
+
+    line_count = polyline_count = text_count = unsupported_count = 0
+    entities: list[tuple[str, str, str, dict[str, object], str]] = []
+    for entity in modelspace:
+        entity_type = entity.dxftype()
+        handle = getattr(entity.dxf, "handle", "") or ""
+        layer = getattr(entity.dxf, "layer", "") or ""
+        label = ""
+        if entity_type == "LINE":
+            line_count += 1
+            geometry = {"start": list(entity.dxf.start), "end": list(entity.dxf.end)}
+        elif entity_type in {"POLYLINE", "LWPOLYLINE"}:
+            polyline_count += 1
+            if entity_type == "LWPOLYLINE":
+                geometry = {"points": [list(point) for point in entity.get_points("xyseb")]}
+            else:
+                geometry = {"points": [[vertex.dxf.location.x, vertex.dxf.location.y] for vertex in entity.vertices]}
+        elif entity_type in {"TEXT", "MTEXT"}:
+            text_count += 1
+            label = entity.dxf.text if entity_type == "TEXT" else entity.plain_text()
+            geometry = {"insert": list(entity.dxf.insert)}
+        else:
+            unsupported_count += 1
+            continue
+        entities.append((entity_type, handle, layer, geometry, label))
+    return line_count, polyline_count, text_count, unsupported_count, entities
+
+
 @app.post("/api/v1/projects/{project_id}/dxf/import")
 async def import_dxf(
     project_id: str,
@@ -2000,42 +2040,18 @@ async def import_dxf(
     batch = DxfExtractionBatch(
         project_id=project_id,
         file_id=stored.id,
-        limitations="Limited extraction supports LINE, POLYLINE/LWPOLYLINE and TEXT/MTEXT only.",
+        limitations=DXF_LIMITATIONS,
     )
     db.add(batch)
     db.flush()
     try:
-        import ezdxf
-        doc = ezdxf.read(io.StringIO(content.decode("ascii")))
-        modelspace = doc.modelspace()
-    except Exception as exc:
+        line_count, polyline_count, text_count, unsupported_count, entities = parse_dxf_content(content)
+    except ValueError as exc:
         batch.status = "Failed"
-        batch.limitations = f"DXF could not be read: {type(exc).__name__}. {batch.limitations}"
+        batch.limitations = f"DXF could not be read: {exc}. {batch.limitations}"
         db.commit()
-        raise HTTPException(status_code=422, detail="The uploaded file could not be read as a supported DXF")
-    line_count = polyline_count = text_count = unsupported_count = 0
-    for entity in modelspace:
-        entity_type = entity.dxftype()
-        handle = getattr(entity.dxf, "handle", "") or ""
-        layer = getattr(entity.dxf, "layer", "") or ""
-        geometry: dict
-        label = ""
-        if entity_type == "LINE":
-            line_count += 1
-            geometry = {"start": list(entity.dxf.start), "end": list(entity.dxf.end)}
-        elif entity_type in {"POLYLINE", "LWPOLYLINE"}:
-            polyline_count += 1
-            if entity_type == "LWPOLYLINE":
-                geometry = {"points": [list(point) for point in entity.get_points("xyseb")]}
-            else:
-                geometry = {"points": [[vertex.dxf.location.x, vertex.dxf.location.y] for vertex in entity.vertices]}
-        elif entity_type in {"TEXT", "MTEXT"}:
-            text_count += 1
-            label = entity.dxf.text if entity_type == "TEXT" else entity.plain_text()
-            geometry = {"insert": list(entity.dxf.insert)}
-        else:
-            unsupported_count += 1
-            continue
+        raise HTTPException(status_code=422, detail="The uploaded file could not be read as a supported DXF") from exc
+    for entity_type, handle, layer, geometry, label in entities:
         db.add(DxfEntity(
             batch_id=batch.id,
             entity_type=entity_type,
@@ -2080,6 +2096,48 @@ def list_dxf(project_id: str, db: Session = Depends(get_db)):
         }
         for item in batches
     ]
+
+
+@app.get("/api/v1/projects/{project_id}/dxf/sample")
+def get_synthetic_dxf_preview(project_id: str, db: Session = Depends(get_db)):
+    if not db.get(Project, project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    if not SYNTHETIC_DXF_SAMPLE_PATH.is_file():
+        raise HTTPException(status_code=503, detail="Synthetic DXF sample is unavailable")
+
+    try:
+        line_count, polyline_count, text_count, unsupported_count, parsed_entities = parse_dxf_content(
+            SYNTHETIC_DXF_SAMPLE_PATH.read_bytes()
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail="Synthetic DXF sample could not be read") from exc
+
+    entities = [
+        {
+            "type": entity_type,
+            "handle": handle,
+            "layer": layer,
+            "geometry": geometry,
+            "label": label,
+            "asset_id": None,
+            "asset_tag": None,
+            "review_status": "Unreviewed",
+            "reviewer": "",
+        }
+        for entity_type, handle, layer, geometry, label in parsed_entities[:5000]
+    ]
+    return {
+        "id": "synthetic-demo-sample",
+        "status": "Extracted",
+        "file_name": SYNTHETIC_DXF_SAMPLE_NAME,
+        "line_count": line_count,
+        "polyline_count": polyline_count,
+        "text_count": text_count,
+        "unsupported_count": unsupported_count,
+        "limitations": f"Synthetic read-only sample. {DXF_LIMITATIONS}",
+        "entities": entities,
+        "truncated": len(parsed_entities) > len(entities),
+    }
 
 
 @app.get("/api/v1/projects/{project_id}/dxf/{batch_id}")

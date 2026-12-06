@@ -385,6 +385,25 @@ def test_supported_dxf_entities_are_extracted():
     assert duplicate.status_code == 409
 
 
+def test_synthetic_dxf_preview_is_read_only_and_available_without_import():
+    client.post("/api/v1/demo/reset")
+    project = next(
+        item for item in client.get("/api/v1/projects").json()
+        if item["code"] == "NAOO-NADP-01"
+    )
+    dxf_url = f"/api/v1/projects/{project['id']}/dxf"
+    assert client.get(dxf_url).json() == []
+
+    response = client.get(f"{dxf_url}/sample")
+    assert response.status_code == 200
+    preview = response.json()
+    assert preview["id"] == "synthetic-demo-sample"
+    assert preview["file_name"] == "naoo_demo_platform_layout.dxf"
+    assert preview["line_count"] > 0
+    assert preview["entities"]
+    assert client.get(dxf_url).json() == []
+
+
 def test_synthetic_cad_samples_import_and_preview():
     client.post("/api/v1/demo/reset")
     projects = client.get("/api/v1/projects").json()

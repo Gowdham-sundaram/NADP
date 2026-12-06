@@ -75,6 +75,7 @@ type Props = {
   coordinates: CoordinateResponse | null;
   onRefresh: () => void;
   onNavigate: (page: string) => void;
+  readOnly: boolean;
   onProjectSelected: (projectId: string) => void;
 };
 
@@ -975,7 +976,7 @@ type ModelSummary = {
 };
 type SurveyImportResult = { status: string; accepted_count: number; rejected_count: number; imported_count: number; message?: string; rows: Array<{ source_row: string; asset_tag: string; latitude: number | null; longitude: number | null; coordinate_system: string; errors: string[] }> };
 
-function SpatialWorkspace({ projectId, assets, coordinates, onRefresh }: Pick<Props, "projectId" | "assets" | "coordinates" | "onRefresh">) {
+function SpatialWorkspace({ projectId, assets, coordinates, onRefresh, readOnly }: Pick<Props, "projectId" | "assets" | "coordinates" | "onRefresh" | "readOnly">) {
   const [selectedAssetId, setSelectedAssetId] = useState(assets[0]?.id ?? "");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
@@ -1017,7 +1018,8 @@ function SpatialWorkspace({ projectId, assets, coordinates, onRefresh }: Pick<Pr
       if (batches.length) {
         await loadDxf(batches[0].id);
       } else {
-        setDxfDetail(null);
+        const sample = await api<DxfDetail>(`/projects/${projectId}/dxf/sample`);
+        setDxfDetail(sample);
       }
       setModel(modelData);
       setPlacementDraft(modelData.placement ?? {
@@ -1538,16 +1540,21 @@ function SpatialWorkspace({ projectId, assets, coordinates, onRefresh }: Pick<Pr
         <Alert message={error} />
         <div className="drawing-layout">
           <div className="drawing-upload">
-            <form className="upload-drawing-form" onSubmit={(event) => void uploadDxf(event)}>
-              <label>AutoCAD DXF file<input type="file" accept=".dxf,application/dxf" onChange={(event) => setDxfFile(event.target.files?.[0] ?? null)} /></label>
-              <button className="button button-primary" disabled={busy || !dxfFile}>{busy ? "Processing…" : "Upload and extract"}</button>
-            </form>
-            <button type="button" className="button button-secondary" disabled={busy} onClick={() => void loadSyntheticDxf()}>{busy ? "Processing…" : "Import synthetic DXF sample"}</button>
-            <button type="button" className="button button-secondary" disabled={busy} onClick={() => void loadSyntheticDxf("naoo_demo_seawater_pid.dxf")}>{busy ? "Processing…" : "Import synthetic P&ID sample"}</button>
+            {!readOnly && (
+              <>
+                <form className="upload-drawing-form" onSubmit={(event) => void uploadDxf(event)}>
+                  <label>AutoCAD DXF file<input type="file" accept=".dxf,application/dxf" onChange={(event) => setDxfFile(event.target.files?.[0] ?? null)} /></label>
+                  <button className="button button-primary" disabled={busy || !dxfFile}>{busy ? "Processing…" : "Upload and extract"}</button>
+                </form>
+                <button type="button" className="button button-secondary" disabled={busy} onClick={() => void loadSyntheticDxf()}>{busy ? "Processing…" : "Import synthetic DXF sample"}</button>
+                <button type="button" className="button button-secondary" disabled={busy} onClick={() => void loadSyntheticDxf("naoo_demo_seawater_pid.dxf")}>{busy ? "Processing…" : "Import synthetic P&ID sample"}</button>
+              </>
+            )}
+            {readOnly && <p className="workflow-muted">Read-only view: synthetic drawing preview is available; importing and mapping are disabled.</p>}
             <div className="format-boundary"><strong>Supported extraction:</strong> LINE, POLYLINE/LWPOLYLINE, TEXT, and MTEXT. Text labels can be reviewed and linked to unique asset tags. The synthetic P&ID is a visual schematic only; symbols and process relationships are not interpreted. Blocks, dimensions, layer semantics, xrefs and other entities are not fully interpreted. DWG, Revit, IFC and automatic CAD-to-3D conversion are not supported. Samples are fictional and not for engineering use.</div>
             <div className="dxf-batch-list">
               {(dxfBatches ?? []).map((batch) => <button className={dxfDetail?.id === batch.id ? "dxf-batch dxf-batch-active" : "dxf-batch"} key={batch.id} onClick={() => void loadDxf(batch.id)}><span><strong>{batch.id.slice(0, 8)}</strong><small>{batch.line_count} lines · {batch.polyline_count} polylines · {batch.text_count} labels · {batch.unsupported_count} unsupported</small></span><Status value={batch.status} /></button>)}
-              {!dxfBatches.length && <p className="workflow-muted">No DXF extraction batches yet.</p>}
+              {!dxfBatches.length && <p className="workflow-muted">{dxfDetail?.id === "synthetic-demo-sample" ? "Viewing the shared synthetic drawing sample." : "No DXF extraction batches yet."}</p>}
             </div>
           </div>
           <div className="dxf-view-panel">
@@ -1557,7 +1564,7 @@ function SpatialWorkspace({ projectId, assets, coordinates, onRefresh }: Pick<Pr
                 <DxfPreview entities={dxfDetail.entities} />
                 <div className="dxf-limitations">{dxfDetail.limitations}</div>
                 <div className="dxf-tag-matches"><strong>Drawing labels and tag review</strong><div>{dxfDetail.entities.filter((entity) => entity.label.trim()).slice(0, 30).map((entity) => <button key={entity.handle} className={selectedDxfEntity === entity.handle ? "tag-candidate tag-candidate-active" : "tag-candidate"} onClick={() => { setSelectedDxfEntity(entity.handle); setSelectedDxfAssetTag(entity.asset_tag ?? (uniqueAssets.some((asset) => asset.asset_tag === entity.label.trim()) ? entity.label.trim() : "")); }}>{entity.label}{entity.review_status === "Mapped" ? ` · ${entity.asset_tag}` : ""}</button>)}{!dxfDetail.entities.some((entity) => entity.label.trim()) && <span className="workflow-muted">No supported text entities in this extraction.</span>}</div></div>
-                {selectedDxfEntity && selectedDxfItem && <form className="dxf-map-form" onSubmit={(event) => void mapDxfLabel(event)}>
+                {!readOnly && selectedDxfEntity && selectedDxfItem && <form className="dxf-map-form" onSubmit={(event) => void mapDxfLabel(event)}>
                   <span><strong>Selected label:</strong> {selectedDxfItem.label} · {selectedDxfItem.layer}</span>
                   <label>Link to unique asset<select required value={selectedDxfAssetTag} onChange={(event) => setSelectedDxfAssetTag(event.target.value)}><option value="">Select asset tag</option>{uniqueAssets.map((asset) => <option key={asset.id} value={asset.asset_tag}>{asset.asset_tag} · {asset.name}</option>)}</select></label>
                   <Status value={selectedDxfItem.review_status ?? "Unreviewed"} />
@@ -1737,7 +1744,7 @@ export default function WorkflowWorkspace(props: Props) {
       case "hierarchy": return <HierarchyWorkspace projectId={projectId} assets={assets} onRefresh={onRefresh} />;
       case "assets": return <AssetRegisterWorkspace assets={assets} />;
       case "engineering": return <EngineeringWorkspace projectId={projectId} />;
-      case "location": return <SpatialWorkspace projectId={projectId} assets={assets} coordinates={coordinates} onRefresh={onRefresh} />;
+      case "location": return <SpatialWorkspace projectId={projectId} assets={assets} coordinates={coordinates} onRefresh={onRefresh} readOnly={props.readOnly} />;
       case "support": return <SupportWorkspace projectId={projectId} />;
       case "reports": return <ReportsWorkspace projectId={projectId} />;
       default: return <OnboardingWorkspace projectId={projectId} onNavigate={onNavigate} onProjectSelected={onProjectSelected} />;
