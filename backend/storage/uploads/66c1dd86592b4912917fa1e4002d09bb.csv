@@ -1,0 +1,3 @@
+asset_tag,name,hierarchy_level,asset_class,sap_id
+EQ-PMP-011,Demo Standby Pump,Equipment,Pump,SAP-011
+,Missing Tag,Equipment,Pump,SAP-002

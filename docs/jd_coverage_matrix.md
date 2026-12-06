@@ -1,0 +1,21 @@
+# Job responsibility coverage matrix
+
+Status means the workflow is usable end to end in the current prototype. Seeded examples, read-only screens, or API-only routes are not counted as complete customer-facing workflows.
+
+| Responsibility | Current evidence | Status | Remaining work |
+|---|---|---|---|
+| Own the customer implementation from kickoff through go-live | Project manager and implementation lead fields, kickoff checklist, milestones, and go-live records | Partial | Add customer contacts, named package owners, working-session cadence, and an implementation-lead workspace that follows the project through go-live |
+| Define scope, modules, asset limits, structure take-off, and data requests | Scope baseline, contracted asset limit, module defaults, facility/structure creation, estimated counts, and a request register | Partial | Capture customer confirmation, module-specific acceptance measures, actual-versus-estimated take-off, and data-request owners |
+| Audit raw customer data and flag gaps early | Deterministic asset CSV checks, issue review, exact identifier/P&ID reconciliation, limited DXF extraction, and any-format opaque file receipt with checksum and package metadata | Partial | Arbitrary files are not parsed or quality-rated; add format-specific XLSX, document, GIS, and engineering-data adapters plus a package quality/gap assessment |
+| Build and validate hierarchy; load linked records; obtain customer sign-off | CSV asset loading, parent validation, hierarchy review, seeded engineering registers, and review-decision API | Partial | Import/link documents, valves, inspections, anomalies, work packs, media, and risk records; provide an interactive reviewer decision/sign-off workflow and audit trail |
+| Build 2D/3D environments and coordinate specialist/model work | Survey CSV preview/import and explicit coordinate QA, survey-to-model alignment, reviewed asset markers, limited DXF extraction with reviewed text-label mapping, GLB/self-contained glTF mesh-node breakdown and exact-tag mapping, plus assignable Scope/Modelling/QA work items | Partial | No DWG conversion, projected-coordinate/datum transformations, CAD-to-3D conversion, certified placement, or professional model authoring; model-node extraction is limited to named mesh-backed nodes |
+| Track module completion, timelines, workshops, and out-of-scope requests | Milestone/module/acceptance/workshop/change/go-live data and management APIs/reports | Partial | These records do not yet have a complete management UI for editing, decisions, action ownership, customer updates, and schedule-impact review |
+| Support customers after go-live and triage data fixes/bugs | Support request and history models/API plus a support register screen | Partial | The screen is read-only; add request creation, assignment, customer-impact assessment, status/history updates, and triage handoffs |
+| Maintain SOPs, train, and supervise co-op students | SOP, training, and mentoring records appear in the knowledge register | Partial | Add editable SOP/version workflows, training attendance/completion, task assignment, review notes, and trainee feedback |
+| Build tools/automation and feed learnings to Product | Deterministic import/reconciliation checks, demo reset/seed, reports, local draft summary, and feedback records | Partial | Add maintained operator-facing automations and a workflow to capture, prioritize, and track product feedback; AI output remains a reviewed draft |
+
+## File receipt versus file interpretation
+
+The Data intake screen can receive any file extension as an opaque attachment within the configured upload-size limit. It records the original filename, package/revision, optional data-request link, size, SHA-256 checksum, and receipt status; users can download the original. Duplicate content is rejected within the same project. Unknown formats are not executed, extracted, or interpreted.
+
+Format-specific workflows remain limited to mapped CSV asset/identifier imports, supported DXF entity extraction, and GLB or self-contained glTF 2.0 previews with model handoff metadata. Receipt does not imply malware scanning, engineering validation, or semantic understanding. This local prototype is not a production customer-file gateway.

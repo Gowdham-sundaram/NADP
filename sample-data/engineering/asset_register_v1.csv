@@ -1,0 +1,3 @@
+asset_tag,name,hierarchy_level,asset_class,sap_id
+EQ-PMP-010,Demo seawater pump,Equipment,Pump,SAP-PMP-010
+EQ-SEP-020,Demo separator,Equipment,Separator,SAP-SEP-020

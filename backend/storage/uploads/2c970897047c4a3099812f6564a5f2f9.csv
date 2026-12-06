@@ -1,0 +1,6 @@
+External Tag,Description,Level,Parent Tag,Equipment Class,SAP Equipment ID,Latitude,Longitude
+SYN-FAC-100,Demo facility,Facility,,,,,
+SYN-STR-100,Demo structure,Structure,SYN-FAC-100,,,,
+SYN-SYS-100,Demo system,System,SYN-STR-100,,,,
+SYN-EQ-100,Demo equipment,Equipment,SYN-SYS-100,Pump,SAP-SYN-100,-10,-25
+EQ-PMP-010,Duplicate existing tag,Equipment,,Pump,SAP-DUP-100,,

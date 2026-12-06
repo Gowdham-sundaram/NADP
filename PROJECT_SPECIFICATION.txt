@@ -1,0 +1,1467 @@
+PROJECT MASTER BUILD SPECIFICATION
+OFFSHORE FIELD IMPLEMENTATION & ASSET INTELLIGENCE PLATFORM
+Version: 1.0
+Purpose: A complete, implementation-ready instruction file for GitHub Copilot and the developer.
+
+IMPORTANT OPERATING INSTRUCTIONS FOR GITHUB COPILOT
+==================================================
+Treat this document as the single source of truth for the project. Read it fully before changing or generating code. Do not skip requirements because the document is long. Do not silently simplify, remove, rename, or reinterpret requirements.
+
+Build a working, integrated application—not a collection of static mock screens. All important buttons, forms, filters, imports, validation actions, status changes, reports, approvals, and workflows must work and persist data.
+
+Work incrementally:
+1. Inspect the repository and report its current state.
+2. Create or update a clear implementation plan.
+3. Establish architecture, database, configuration, and development setup.
+4. Implement features in the phases listed later.
+5. Run tests and fix failures after each phase.
+6. Keep README, setup instructions, sample data, and tests current.
+7. Do not claim a feature is complete unless it works and has tests or a documented manual verification.
+8. If a requirement cannot be implemented as written, explain the limitation, implement the closest honest safe alternative, and document it. Never pretend a stub is complete.
+9. Use small, reviewable changes. Avoid generating the entire system in one giant untested change.
+10. Ask the project owner only when a genuinely blocking decision is missing. Otherwise use the decisions in this specification.
+
+PROJECT IDENTITY AND PURPOSE
+============================
+Project name:
+Offshore Field Implementation & Asset Intelligence Platform
+
+Short name:
+OFI-AIP
+
+Tagline:
+A portfolio implementation platform demonstrating how a customer’s raw offshore engineering information can be received, audited, structured, validated, connected, and prepared for a controlled digital asset implementation.
+
+Portfolio context:
+This is a fictional, self-directed portfolio project. The fictional customer is “North Atlantic Offshore Operations” (NAOO). All customer records, facility names, drawings, tags, coordinates, inspection records, and operational examples must be synthetic and clearly marked as demonstration data.
+
+The application is designed to demonstrate implementation and solution-engineering capabilities relevant to an offshore engineering software company:
+- Customer kickoff and implementation scoping.
+- Contracted module and asset-limit tracking.
+- Structure-by-structure take-off.
+- Customer data requests and receipt tracking.
+- Engineering data audit and quality assessment.
+- P&ID, field layout, tag register, SAP export, valve register, GIS/survey, inspection and anomaly data review.
+- Asset hierarchy creation and validation.
+- Linking documents, drawings, valves, inspections, anomalies, risk, work packs, media, and model references to assets.
+- 2D map and coordinate quality assurance.
+- Lightweight integration of an existing/prepared 3D model.
+- Implementation progress, dependencies, risks, workshops, and customer sign-off.
+- Change control and scope protection.
+- Go-live readiness and evidence.
+- Post-go-live support, investigation, data fixes, and bug triage.
+- SOPs, training, mentoring/co-op task review, automation, lessons learned, and product feedback.
+
+This is NOT intended to be a replacement for an actual commercial offshore asset platform, customer source-of-record systems, CAD authoring software, SAP, GIS, or professional 3D modelling software. The project must communicate this limitation honestly.
+
+CORE PRODUCT PRINCIPLES
+========================
+1. Asset-centric information:
+   A user should be able to open an asset and understand its identity, hierarchy, location, identifiers, source records, drawings, documents, valves, inspections, anomalies, risk, media, model association, quality issues, approval status, and change history.
+
+2. Source traceability:
+   Imported data must retain source file, source row or record identifier where possible, import batch, import date, original value, normalized value, and correction history. Never overwrite original source values without preserving them.
+
+3. Deterministic data quality:
+   Quality scores and validation findings must be calculated from explicit rules. Do not generate random scores or hardcode a misleading “excellent” percentage.
+
+4. Human review:
+   Automated checks may detect likely problems, but engineering or customer review must be represented as a human approval step. The application must not automatically certify engineering correctness.
+
+5. Clear customer-facing implementation:
+   Screens and reports should be understandable to a technical customer and a nontechnical project stakeholder. Use plain-language labels, definitions, tooltips, and clear next actions.
+
+6. Real workflow:
+   Data intake, validation, remediation, review, approval, readiness, and support must connect together. Avoid disconnected demo widgets.
+
+7. Scope control:
+   The app must distinguish contracted scope, accepted change requests, rejected requests, and out-of-scope work. It must show schedule impact and decision history.
+
+8. Reproducibility:
+   A user must be able to reset or reload the demonstration scenario and repeat the full workflow.
+
+9. Security and privacy:
+   Use synthetic data only. Do not upload data to public AI services. Do not include real customer, employee, personal, offshore, or confidential records.
+
+10. Accessible, maintainable engineering:
+    Use clear code structure, type safety, validation, useful errors, responsive layout, and automated tests.
+
+TECHNOLOGY STACK
+=================
+Use this stack unless the repository already has a sound, documented equivalent:
+- Frontend: React + TypeScript + Vite.
+- Styling: Tailwind CSS with a consistent component system.
+- Backend: Python + FastAPI.
+- Database: PostgreSQL.
+- ORM/migrations: SQLAlchemy 2.x + Alembic.
+- Data processing: Pandas and openpyxl for CSV/XLSX intake.
+- DXF support: a suitable Python DXF parser such as ezdxf, for limited supported entity extraction.
+- 2D map: Leaflet with a React integration.
+- 3D viewer: Three.js with a React integration such as @react-three/fiber, or a clean direct Three.js component.
+- File storage: local development storage abstraction; structure it so cloud/object storage can be added later.
+- Backend tests: pytest.
+- Frontend/component tests: Vitest and React Testing Library.
+- End-to-end tests: Playwright.
+- CI: GitHub Actions.
+- API documentation: FastAPI OpenAPI/Swagger.
+- Containerized development: Docker Compose for API and PostgreSQL; frontend may run locally or in a container.
+- Configuration: environment variables and an example .env file. Never commit secrets.
+
+If a chosen library has changed APIs, use its current stable version compatible with the project and document the version. Do not add unnecessary dependencies.
+
+REPOSITORY AND DELIVERY STRUCTURE
+=================================
+Create a maintainable monorepo structure similar to:
+
+/
+  README.md
+  PROJECT_SPECIFICATION.txt
+  .gitignore
+  .env.example
+  docker-compose.yml
+  docs/
+    architecture.md
+    data_dictionary.md
+    user_guide.md
+    implementation_workflow.md
+    data_quality_rules.md
+    scope_and_boundaries.md
+    jd_coverage_matrix.md
+    demo_script.md
+    test_strategy.md
+    decisions/
+  frontend/
+    package.json
+    src/
+      app/
+      components/
+      features/
+      hooks/
+      services/
+      types/
+      utils/
+      styles/
+  backend/
+    pyproject.toml or requirements files
+    app/
+      main.py
+      api/
+      core/
+      db/
+      models/
+      schemas/
+      services/
+      validators/
+      importers/
+      reports/
+      storage/
+    tests/
+  sample-data/
+    README.md
+    customer/
+    facility/
+    engineering/
+    registers/
+    inspections/
+    documents/
+    model/
+  scripts/
+    seed_demo.py
+    reset_demo.py
+    validate_sample_data.py
+  .github/
+    workflows/
+      ci.yml
+
+Adapt this structure to the existing repository rather than destroying existing work. Keep frontend and backend boundaries clear. Do not put business logic in React components or route handlers.
+
+FICTIONAL CUSTOMER AND DEMONSTRATION FACILITY
+=============================================
+Customer:
+North Atlantic Offshore Operations (NAOO)
+
+Facility:
+North Atlantic Demonstration Platform (NADP-01)
+
+Facility structures (sample):
+- Main Platform
+- Wellhead Structure
+- Utilities Structure
+- Subsea Tie-in Area (represent as synthetic, not a real location)
+
+Use invented tag conventions such as:
+- EQ-PMP-010: pump
+- EQ-SEP-020: separator
+- V-102: valve
+- INS-2026-014: inspection record
+- AN-2026-008: anomaly
+- DOC-PID-001: P&ID document
+- WP-2026-003: inspection work pack
+
+All IDs must be stable and unique. Sample coordinates must be clearly fictional and not point to a real sensitive facility. Put a visible “DEMO / SYNTHETIC DATA” indicator in the app and reports.
+
+USER ROLES AND PERMISSIONS
+==========================
+Implement a simple role model, suitable for a portfolio demo:
+- Implementation Engineer: manages project setup, imports, mapping, validation, issues, modules, and reports.
+- Customer Reviewer: can review asset hierarchy/data, comment, and approve or reject designated sign-off items.
+- Project Manager: manages milestones, risks, change requests, scope, and schedule.
+- Support Engineer: manages post-go-live requests and issue triage.
+- Administrator: manages demo reset, configuration, and users/roles.
+
+A full enterprise identity provider is out of scope. Use a safe demo authentication approach if authentication is implemented. Do not hardcode real passwords. If authentication is simplified for local demo, document it and do not present it as production-secure.
+
+APPLICATION NAVIGATION AND SCREEN REQUIREMENTS
+===========================================
+
+GLOBAL APP SHELL
+----------------
+Build a polished, professional, responsive application with:
+- Left navigation or equivalent responsive navigation.
+- Top bar with customer, project/facility context, global search if feasible, user role, notifications or task indicator.
+- Persistent DEMO / SYNTHETIC DATA label.
+- Breadcrumbs on detail screens.
+- Loading, empty, error, and success states.
+- Confirmation dialogs for destructive or irreversible actions.
+- Toasts or inline feedback for completed actions.
+- Consistent date/time and status formatting.
+- No fake buttons or inert controls.
+
+Dashboard
+---------
+Show a concise project overview:
+- Project name, customer, facility, project owner, start/target go-live dates.
+- Current implementation phase.
+- Contracted asset count and current validated asset count.
+- Module completion summary based on acceptance criteria.
+- Data packages received vs requested.
+- Open data quality issues by severity.
+- Critical blockers, risks, and overdue actions.
+- Sign-off status.
+- Change requests awaiting decision.
+- Post-go-live issues if the project is live.
+- Recent activity/audit log.
+- “Next recommended action” derived from real workflow state.
+
+Dashboard metrics must be computed from database records. Avoid decorative invented metrics.
+
+1. CUSTOMER AND PROJECT SETUP
+-----------------------------
+Screens:
+- Customer list/detail.
+- Project list/detail.
+- Facility and structure setup.
+- Kickoff workspace.
+- Contracted scope and module limits.
+
+Customer/project fields:
+- Customer legal/display name.
+- Customer contacts (synthetic contact details only).
+- Project name and unique project code.
+- Facility name/code.
+- Project manager and implementation lead.
+- Start date, target go-live date, actual go-live date.
+- Project status and phase.
+- Contracted modules.
+- Contracted asset limit.
+- Structure list and agreed take-off counts.
+- Scope notes and assumptions.
+- Deliverables and acceptance criteria.
+- Customer communication preferences (demo-only).
+
+Kickoff checklist must capture:
+- Project objectives.
+- Contracted modules and boundaries.
+- Asset limits and assumptions.
+- Structures included and structure-by-structure take-off.
+- Data sources expected.
+- Required customer contacts/owners.
+- Required data packages and due dates.
+- Known risks/dependencies.
+- Workshop schedule.
+- Go-live target and acceptance criteria.
+- Items explicitly excluded from scope.
+
+Structure take-off:
+- Record each structure and its expected/estimated asset count.
+- Show total take-off vs contractual asset limit.
+- Flag when estimate exceeds the limit.
+- Record whether counts are preliminary, confirmed, or customer-approved.
+- Keep an audit trail for count changes.
+- Do not silently expand contracted scope.
+
+2. DATA REQUEST AND RECEIPT TRACKING
+------------------------------------
+Create a data request register with:
+- Package name and type.
+- Description and purpose.
+- Required/optional status.
+- Applicable module/structure.
+- Expected format.
+- Customer owner.
+- Requested date.
+- Due date.
+- Received date.
+- Version/revision.
+- Status: Not Requested, Requested, Partially Received, Received, Under Review, Accepted, Rejected, Superseded.
+- Missing items.
+- Notes and correspondence/workshop reference.
+
+Required sample package categories:
+- Asset/tag register.
+- SAP equipment export or equivalent asset identifier export.
+- Valve register.
+- P&ID drawings.
+- Field layout drawings.
+- Survey/coordinate file.
+- GIS/map data.
+- AutoCAD/DXF sample.
+- Inspection records.
+- Inspection work packs.
+- Anomaly/defect records.
+- Risk data.
+- Equipment and asset documents.
+- Photographs/media.
+- Existing/prepared 3D model.
+- Relevant metadata and data dictionary.
+
+Allow the implementation engineer to create a request, mark it received, attach a file, record its revision, and see what is still missing. A received file must be linked to an import batch or document record.
+
+3. FILE INTAKE, IMPORT BATCHES AND SOURCE TRACEABILITY
+-----------------------------------------------------
+Supported initial formats:
+- CSV.
+- XLSX.
+- JSON for demo/API import where appropriate.
+- PDF and image files as stored documents; do not claim OCR or engineering interpretation unless implemented and tested.
+- DXF for limited extraction of supported geometry/labels.
+- GLB/glTF for the lightweight model viewer.
+
+File intake requirements:
+- Validate extension and MIME type.
+- Enforce configurable size limits.
+- Use safe filenames and prevent path traversal.
+- Store file metadata and storage path; do not expose raw server paths to the browser.
+- Calculate a checksum/hash for duplicate detection.
+- Record uploader, date/time, source package, revision, and import batch.
+- Show preview of tabular data before import.
+- Let user map source columns to target fields.
+- Show validation errors before committing.
+- Support dry-run/preview.
+- Provide row-level error output and downloadable rejection report.
+- Avoid silently dropping invalid rows.
+- Use transactions for imports where appropriate.
+- Provide rollback or mark an import batch as reversed; do not erase audit history.
+- Make duplicate imports detectable and explain the result.
+- Preserve original source data.
+
+Import wizard stages:
+1. Select package/source type.
+2. Upload or select file.
+3. Preview columns and rows.
+4. Map source fields.
+5. Run preliminary validation.
+6. Review accepted/rejected rows.
+7. Confirm import.
+8. Show summary and created/updated records.
+9. Link findings to data quality issue register.
+
+4. ENGINEERING DATA AUDIT
+-------------------------
+Create an audit workspace that reviews received packages and gives a clear quality report.
+
+Audit categories:
+- Completeness.
+- Consistency.
+- Uniqueness.
+- Referential integrity.
+- Format validity.
+- Coordinate validity.
+- Identifier mapping.
+- Document linkage.
+- Inspection/anomaly linkage.
+- Revision/source traceability.
+
+Required checks (implement as deterministic rules):
+- Required fields missing.
+- Duplicate asset tags.
+- Duplicate source IDs.
+- Missing asset parent.
+- Parent references that do not exist.
+- Invalid hierarchy levels.
+- Asset tags with invalid format where a format is configured.
+- SAP ID missing or duplicated where required.
+- External ID/tag mismatch across sources.
+- Valve register records referencing unknown assets.
+- P&ID tag references not found in the asset register.
+- Inspection records with missing or unknown asset references.
+- Anomaly records with missing or unknown asset references.
+- Work packs with unlinked or invalid inspection records.
+- Documents with no asset association where association is required.
+- Required document types missing for configured asset classes.
+- Invalid, missing, or out-of-range coordinates.
+- GIS/survey coordinate system not declared.
+- Duplicate document/version records.
+- Stale or superseded source package.
+- Inconsistent status/value formats.
+- Asset count above contractual limit.
+- Model components with no asset tag mapping.
+- Asset records with no corresponding model mapping when model mapping is required.
+
+Each issue must include:
+- Unique issue ID.
+- Project and import batch/source.
+- Rule ID and rule name.
+- Entity type and entity ID/tag.
+- Description in plain language.
+- Severity: Critical, High, Medium, Low, Informational.
+- Evidence/source row or document reference.
+- Suggested action (not an automatic engineering conclusion).
+- Owner.
+- Due date.
+- Status: Open, In Progress, Awaiting Customer, Resolved, Accepted Exception, Reopened.
+- Resolution note.
+- Resolved by and resolved date.
+- Customer impact if applicable.
+- Change/audit history.
+
+Data quality score:
+- Define and document a transparent formula.
+- Score by dataset, module, and project.
+- Use weighted rule findings or valid/invalid required fields.
+- Critical findings must remain prominently visible even if overall score is high.
+- Exclude informational findings from penalty unless documented.
+- Show denominator and formula, not only a percentage.
+- Recalculate after imports, edits, and issue resolution.
+- Never use random values or a fixed demo score.
+
+5. ASSET HIERARCHY AND ASSET REGISTER
+--------------------------------------
+Required hierarchy:
+Facility → Structure → System → Equipment → Component
+Support configurable levels if needed, but the above is the default demo model.
+
+Asset record fields:
+- Internal stable ID.
+- Asset tag.
+- Asset name/description.
+- Asset type/class.
+- Hierarchy level.
+- Parent asset ID.
+- Structure/system association.
+- Location and coordinates.
+- SAP ID or source-system identifier.
+- Other external identifiers.
+- Criticality/risk classification (synthetic).
+- Operational/status field (demo data only).
+- Manufacturer/model/serial where available in sample.
+- Required attributes by asset class.
+- Source package and source row.
+- Original values and normalized values.
+- Data quality state.
+- Customer review/approval state.
+- Linked documents/drawings.
+- Linked valves.
+- Linked inspection records/work packs.
+- Linked anomalies/risks.
+- Linked media.
+- Linked 2D map marker.
+- Linked 3D model/component.
+- Created/updated timestamps.
+- Change history.
+
+Asset register features:
+- Search by tag, name, SAP ID, external ID.
+- Filter by structure, system, asset class, quality status, approval status, and issue severity.
+- Sort and paginate.
+- Create/edit asset with validation.
+- Bulk import and export.
+- Show duplicate and hierarchy errors.
+- Display source traceability.
+- Merge or map duplicate records only through an explicit reviewed operation.
+- Never delete an asset with linked records without a safe confirmation and an appropriate archival strategy.
+- Asset detail must be the central record connecting all associated data.
+
+Hierarchy validation:
+- Detect orphan assets.
+- Detect circular parent references.
+- Detect parent-child level mismatch.
+- Detect missing required parent.
+- Detect duplicate tags within the configured uniqueness scope.
+- Detect structures/systems not defined in project.
+- Show a tree view and a tabular alternative.
+- Allow customer reviewer to review hierarchy and record approval.
+
+6. SOURCE IDENTIFIER MAPPING AND RECONCILIATION
+------------------------------------------------
+Build a mapping workspace for:
+- Customer asset tag.
+- SAP/equipment ID.
+- Legacy/external ID.
+- P&ID tag.
+- Valve ID.
+- Inspection system ID.
+- Model component tag.
+
+Features:
+- Match exact identifiers first.
+- Show candidate matches only as suggestions.
+- Allow manual mapping/unmapping.
+- Record mapping method and reviewer.
+- Show unmatched source rows.
+- Show conflicting mappings.
+- Show mapping confidence only if it is calculated and explainable.
+- Do not use AI guesses as authoritative mappings.
+- Export reconciliation results.
+- Keep original source identifiers unchanged.
+
+Reconciliation report should include:
+- Matched records.
+- Unmatched records on each side.
+- Conflicts.
+- Duplicate identifiers.
+- Accepted exceptions.
+- Reviewer and date.
+
+7. DOCUMENTS, DRAWINGS, P&IDs AND ENGINEERING REFERENCES
+--------------------------------------------------------
+Document register fields:
+- Document ID.
+- Document title.
+- Document type.
+- Revision.
+- Status: Draft, For Review, Approved for Demo, Superseded, Archived.
+- Source package.
+- Issue/received date.
+- Structure/system association.
+- Asset associations.
+- File metadata and stored file.
+- Notes and review comments.
+
+Document types include:
+- P&ID.
+- Field layout.
+- General arrangement.
+- Equipment datasheet.
+- Inspection document.
+- Work pack.
+- Risk document.
+- Operating/maintenance reference.
+- Photograph/media.
+- Other.
+
+P&ID workflow:
+- Upload/store a synthetic P&ID PDF or image.
+- Record revision and applicable structure/system.
+- Provide a drawing review screen with file preview where supported.
+- Provide a tag extraction/import mechanism from a synthetic tag list or manually entered drawing references.
+- Compare P&ID tags with asset register tags.
+- Flag tags absent from the asset register, duplicate drawing references, and conflicting identifiers.
+- Link P&ID document to relevant assets.
+- Record review status, reviewer, comments, and sign-off.
+- Clearly state that a PDF/image viewer does not constitute full intelligent P&ID interpretation.
+- Do not claim the app understands every engineering symbol or performs certified engineering review.
+
+8. VALVES, INSPECTIONS, WORK PACKS, ANOMALIES AND RISK
+-------------------------------------------------------
+Valve register:
+- Valve ID/tag.
+- Valve type.
+- Associated asset/system.
+- Source register.
+- Status/attributes from synthetic source.
+- P&ID reference.
+- Validation status.
+- Issues and mapping.
+
+Inspection record:
+- Inspection ID.
+- Asset ID/tag.
+- Inspection type.
+- Date.
+- Status.
+- Finding summary.
+- Source system/reference.
+- Work pack association.
+- Document/media associations.
+- Review status.
+
+Inspection work pack:
+- Work pack ID/title.
+- Structure/system.
+- Planned/actual dates.
+- Status.
+- Included inspections/assets.
+- Required documents.
+- Owner.
+- Completion/acceptance criteria.
+
+Anomaly/defect:
+- Anomaly ID.
+- Asset.
+- Category.
+- Severity/priority.
+- Description.
+- Detected date.
+- Status.
+- Source.
+- Risk association.
+- Inspection/work pack link.
+- Resolution or accepted exception.
+
+Risk:
+- Risk ID.
+- Asset or project association.
+- Risk description.
+- Likelihood and consequence fields (demo scale).
+- Mitigation.
+- Owner.
+- Due date.
+- Status.
+- Review history.
+
+Media:
+- Media ID.
+- File reference.
+- Type.
+- Asset association.
+- Inspection/anomaly association.
+- Capture date/source metadata.
+- Notes.
+- Access controls appropriate to demo.
+
+All linked records must be accessible from the asset profile and relevant registers.
+
+9. 2D MAP, SURVEY COORDINATES AND LOCATION QA
+----------------------------------------------
+Build a 2D map view using synthetic coordinates and Leaflet.
+
+Features:
+- Display facility/structure and asset markers.
+- Filter by structure, asset class, quality status, issue severity.
+- Click marker to open asset summary.
+- Link map to asset hierarchy and asset detail.
+- Show coordinate QA exceptions.
+- Show legend and coordinate system metadata.
+- Allow a user to enter or correct coordinates with review history.
+- Support coordinate import from CSV/XLSX.
+- Validate required coordinate fields.
+- Detect nonnumeric values.
+- Detect missing coordinate system.
+- Detect duplicates or suspiciously identical coordinates where relevant.
+- Detect points outside configured facility bounds.
+- Detect implausible coordinate ranges for the configured coordinate system.
+- Clearly show whether values are synthetic and what coordinate system is assumed.
+- Do not use real offshore facility coordinates.
+- Do not silently transform coordinate systems without explicit configuration and a documented transformation.
+
+10. LIMITED AUTOCAD/DXF DATA EXTRACTION
+----------------------------------------
+This feature is intentionally limited.
+
+Implement a proof-of-concept importer for supported DXF entities:
+- Read a supplied sample DXF.
+- Extract supported LINE, POLYLINE/LWPOLYLINE, and TEXT/MTEXT entities if practical.
+- Extract geometry and text labels into a preview.
+- Let user inspect extracted lines/labels and associate them with a structure/system or asset.
+- Provide an extraction summary and unsupported entity notice.
+- Preserve original file and extraction batch.
+- Include limitations in UI and documentation.
+
+Do NOT implement:
+- Full DWG parsing if a reliable licensed capability is not available.
+- Full CAD editing.
+- Engineering design or drawing authoring.
+- Guaranteed automatic P&ID interpretation.
+- Full 2D-to-3D conversion.
+- Claims that extracted lines represent certified piping geometry.
+
+11. LIGHTWEIGHT 3D MODEL INTEGRATION AND SPECIALIST HANDOFF
+---------------------------------------------------------
+3D is a supporting feature, not the project’s main focus. A separate 3D specialist is expected in the real job context.
+
+Allowed features:
+- Load a prepared, licensed, synthetic GLB/glTF sample model.
+- Orbit, zoom, pan, and reset camera.
+- Display loading/error states and file/model metadata.
+- Select a model component if supported.
+- Link component metadata/tag to an asset record.
+- Show asset details on selection.
+- Compare model tags with asset register tags.
+- Flag unmatched model components and assets with missing required model links.
+- Track model QA issue, owner, specialist handoff, due date, and review result.
+- Track model readiness and customer review status.
+- Basic placement/coordinate check if reliable metadata is available.
+
+Explicitly out of scope:
+- Creating complex 3D geometry.
+- Professional modelling or design.
+- Rebuilding a CAD model.
+- Full CAD-to-3D conversion.
+- Blender production pipeline.
+- Mesh optimization, texture/PBR production, LOD authoring, or detailed 3D design.
+- Automatic generation of engineering models from drawings.
+
+If a suitable sample model is unavailable, create a simple original/synthetic demo model or a documented placeholder workflow, but do not make the entire application depend on an external model download.
+
+12. MODULES, MILESTONES, TASKS AND IMPLEMENTATION TRACKING
+---------------------------------------------------------
+Create configurable implementation modules. Suggested demo modules:
+- Asset Foundation / Hierarchy.
+- Documents and Drawings.
+- Valves.
+- Inspections and Work Packs.
+- Anomalies and Risk.
+- 2D Map.
+- 3D Model Integration.
+- Customer Review and Go-live.
+
+Each module must include:
+- Module name and description.
+- Contracted/in-scope status.
+- Asset or record limit where applicable.
+- Owner.
+- Start/target dates.
+- Dependencies.
+- Acceptance criteria.
+- Completion measure.
+- Status.
+- Blockers.
+- Evidence.
+- Customer sign-off status.
+
+Completion must be based on defined acceptance criteria, not a user clicking “100%” without evidence.
+
+Examples:
+- Hierarchy: imported, required checks passed or exceptions accepted, customer reviewed.
+- Documents: expected package received, revisions tracked, required links established.
+- Inspections: records imported, asset references reconciled, exceptions reviewed.
+- Map: required coordinates imported, coordinate exceptions resolved or accepted.
+- 3D: supplied model loaded, available tag links reviewed, specialist QA issues recorded.
+- Go-live: critical blockers resolved or formally accepted, training and sign-off completed.
+
+Project timeline:
+- Milestones.
+- Tasks.
+- Owners.
+- Due dates.
+- Dependencies.
+- Status.
+- Overdue indicator.
+- Completion evidence.
+- Activity history.
+
+13. WORKSHOPS, CUSTOMER COMMUNICATION AND ACTION TRACKER
+-------------------------------------------------------
+Create technical workshop records:
+- Workshop title/type.
+- Date/time.
+- Participants (synthetic).
+- Agenda.
+- Topics discussed.
+- Decisions.
+- Data clarifications.
+- Risks/blockers.
+- Actions, owners, due dates.
+- Follow-up status.
+- Related modules, data packages, assets, or issues.
+
+Create a customer action register and internal action register. Provide filters for open, overdue, owner, and project/module.
+
+The app should support a clear meeting-to-action workflow rather than only a notes text box.
+
+14. CUSTOMER REVIEW, APPROVAL AND SIGN-OFF
+------------------------------------------
+Create review packages for:
+- Asset hierarchy.
+- Key asset data.
+- Document/data reconciliation.
+- Module completion.
+- Go-live readiness.
+
+Review package fields:
+- Scope.
+- Items included.
+- Evidence links.
+- Outstanding exceptions.
+- Reviewer.
+- Submitted date.
+- Decision: Pending, Approved, Rejected, Approved with Exceptions.
+- Comments.
+- Decision date.
+- Audit trail.
+
+Approval must be explicit and attributable to a demo user/role. Do not infer approval from opening a screen or completing a task.
+
+15. SCOPE CHANGE AND CHANGE CONTROL
+----------------------------------
+Create a change request workflow:
+- Request ID.
+- Requester/customer.
+- Date raised.
+- Description.
+- Reason/business need.
+- Related module/deliverable.
+- In-scope/out-of-scope assessment.
+- Estimated effort.
+- Schedule impact.
+- Asset/module limit impact.
+- Risks/dependencies.
+- Decision: Draft, Submitted, Under Review, Approved, Rejected, Deferred.
+- Decision owner/date.
+- Customer approval evidence/comment.
+- Updated baseline after approval.
+- Link to affected tasks/milestones.
+
+Demonstration scenario must include a request that would add extra assets or an additional data package beyond the contracted limit. The app must show the impact and require a decision before it becomes accepted scope.
+
+Never silently add work or reset the target go-live date. Preserve the original baseline and show changes.
+
+16. GO-LIVE READINESS AND IMPLEMENTATION CLOSEOUT
+-------------------------------------------------
+Create a go-live checklist with configurable criteria, for example:
+- Contracted scope confirmed.
+- Asset count within limit or approved exception.
+- Hierarchy reviewed and approved.
+- Critical data quality issues resolved or formally accepted.
+- Required source packages received.
+- Required records linked.
+- Coordinate exceptions reviewed.
+- Model integration scope completed or documented.
+- Module acceptance criteria met.
+- Customer review/sign-off completed.
+- Training completed.
+- SOPs and support handover available.
+- Open risks reviewed.
+- Support ownership established.
+- Go-live date and customer approval recorded.
+
+Each checklist item must have:
+- Status.
+- Owner.
+- Evidence.
+- Notes.
+- Date.
+- Exception/waiver if applicable.
+
+Readiness summary:
+- Ready / Ready with accepted exceptions / Not ready.
+- Blocking items.
+- Accepted exceptions.
+- Decision and sign-off history.
+
+17. POST-GO-LIVE SUPPORT AND ISSUE TRIAGE
+-----------------------------------------
+Support request fields:
+- Request ID.
+- Customer/contact.
+- Date received.
+- Category: Data Update, Environment Update, Bug, Access/How-to, Other.
+- Description.
+- Affected module/asset.
+- Reproduction steps.
+- Expected vs actual result.
+- Customer impact.
+- Severity/priority.
+- Assigned owner.
+- Status: New, Triage, In Progress, Awaiting Customer, Data Fix Pending, Bug Raised, Verification, Resolved, Closed.
+- Root cause/diagnosis.
+- Resolution.
+- Verification evidence.
+- Customer communication.
+- Closure date.
+
+Triage logic:
+- Distinguish a data correction from a software defect.
+- Record whether a bug has been raised internally.
+- Link bug/reference ID where available.
+- Capture customer impact and workaround.
+- Record fix verification.
+- Keep a complete timeline.
+
+Do not claim real integrations or production support. This is a simulated support workflow.
+
+18. SOP LIBRARY, TRAINING, CO-OP TASKS AND LESSONS LEARNED
+----------------------------------------------------------
+SOP library:
+- SOP ID/title.
+- Purpose.
+- Applicable module.
+- Owner.
+- Version.
+- Status.
+- Steps.
+- Required inputs/outputs.
+- Quality checks.
+- Related template.
+- Review date.
+- Revision history.
+
+Create example SOPs:
+- Customer data intake.
+- Asset register import.
+- Data quality issue handling.
+- Asset hierarchy validation.
+- P&ID tag reconciliation.
+- Coordinate QA.
+- Customer review/sign-off.
+- Go-live readiness.
+- Post-go-live data update.
+- Support issue triage.
+
+Training:
+- Training session.
+- Audience.
+- Topic.
+- Date.
+- Trainer.
+- Materials.
+- Attendance.
+- Completion/feedback.
+
+Co-op/junior mentoring:
+- Task assignment.
+- Task description.
+- Expected output.
+- Due date.
+- Assigned trainee.
+- Reviewer.
+- Review comments.
+- Status.
+- Learning outcome.
+This is a simulated workflow; do not represent real employees or real training.
+
+Lessons learned:
+- What happened.
+- Root cause.
+- Impact.
+- Recommendation.
+- Reusable process improvement.
+- Owner.
+- Status.
+
+19. AUTOMATION AND AI-ASSISTED WORKFLOWS
+-----------------------------------------
+Implement useful, controlled automation:
+- Automatic validation after import.
+- Duplicate detection.
+- Cross-register reconciliation.
+- Automatic creation of data quality issues from failed rules.
+- Module completion recalculation.
+- Due-date/overdue indicators.
+- Report generation.
+- Repeatable demo reset and seed.
+- Optional AI-assisted summary of already-stored synthetic findings.
+
+AI safeguards:
+- AI is optional and not required for core functionality.
+- Do not send uploaded customer files or confidential content to an external AI API.
+- Do not allow AI to approve data, hierarchy, engineering drawings, or go-live.
+- AI-generated suggestions must be labeled “Draft suggestion—review required.”
+- Use deterministic rules for validation and score calculation.
+- If no AI key is configured, all core functions must still work.
+- Keep provider/model configuration in environment variables.
+- Document what data would be sent if AI were enabled.
+- Include tests for safe fallback behavior.
+
+20. PRODUCT FEEDBACK AND INTERNAL IMPROVEMENT
+-------------------------------------------
+Create a product feedback register:
+- Feedback ID.
+- Source: Customer, Implementation, Support, Internal.
+- Related project/module.
+- Problem/observation.
+- User impact.
+- Proposed improvement.
+- Frequency/priority.
+- Evidence.
+- Status: New, Reviewed, Accepted, Rejected, Planned, Implemented.
+- Product owner/reviewer.
+- Decision notes.
+
+Allow implementation team to record repeated customer friction and turn it into a structured product insight.
+
+21. REPORTS AND EXPORTS
+-----------------------
+Generate professional, downloadable reports using real stored data:
+- Project implementation summary.
+- Data package receipt report.
+- Data quality report.
+- Asset hierarchy report.
+- Identifier reconciliation report.
+- P&ID tag review report.
+- Coordinate QA report.
+- Module completion report.
+- Customer action list.
+- Risk register.
+- Change request impact report.
+- Customer review/sign-off report.
+- Go-live readiness report.
+- Post-go-live support report.
+- SOP/training status report.
+- Product feedback report.
+
+Use CSV/XLSX for structured tables and PDF only where feasible and reliable. Report header must show:
+- Fictional customer/project.
+- DEMO / SYNTHETIC DATA.
+- Report title.
+- Generated date.
+- Filters/scope.
+- Definitions and scoring formula where relevant.
+- Source package/version where relevant.
+
+Reports must not expose internal server paths or secrets.
+
+22. AUDIT LOG AND HISTORY
+-------------------------
+Record meaningful user/system actions:
+- Record creation/update/archive.
+- File upload/import.
+- Import validation and commit.
+- Data correction.
+- Mapping change.
+- Issue creation/resolution/acceptance.
+- Approval/rejection.
+- Scope change decision.
+- Module status/acceptance.
+- Go-live decision.
+- Support issue updates.
+- Demo reset.
+
+Audit event fields:
+- Actor/user or system process.
+- Action.
+- Entity type and ID.
+- Timestamp.
+- Before/after summary where appropriate.
+- Reason/comment.
+- Related project/import batch.
+
+Do not log passwords, tokens, or sensitive file contents. Audit logs should be read-only to ordinary users.
+
+23. DATABASE DESIGN GUIDANCE
+----------------------------
+Design normalized relational tables/entities at minimum for:
+- users and roles (if authentication enabled).
+- customers.
+- customer contacts.
+- projects.
+- facilities.
+- structures.
+- scope baselines.
+- take-off counts.
+- modules.
+- module acceptance criteria.
+- milestones.
+- tasks/actions.
+- data requests.
+- source packages.
+- files/documents.
+- import batches.
+- import row results.
+- source records or staging rows.
+- assets.
+- asset identifiers/mappings.
+- asset hierarchy relationships.
+- asset attributes.
+- valves.
+- inspections.
+- work packs.
+- anomalies.
+- risks.
+- media.
+- drawings/P&IDs and drawing tag references.
+- coordinate records.
+- DXF extraction batches/entities.
+- 3D models.
+- model components and asset links.
+- data quality rules.
+- data quality issues.
+- issue history/resolution.
+- workshops.
+- workshop actions/decisions.
+- customer review packages.
+- approvals/sign-offs.
+- change requests.
+- go-live checklist items.
+- support requests and support history.
+- SOPs and revisions.
+- training sessions/attendance.
+- mentoring/co-op tasks.
+- lessons learned.
+- product feedback.
+- audit events.
+
+Use UUIDs or another stable ID strategy. Define foreign keys, indexes, unique constraints, timestamps, and soft-delete/archive policy as appropriate. Avoid storing many unrelated objects in one unstructured JSON column. JSON may be used for flexible source attributes only when traceability and validation remain clear.
+
+Create and maintain a data dictionary documenting:
+- Entity purpose.
+- Field name/type.
+- Required/optional.
+- Constraints.
+- Relationships.
+- Source/traceability behavior.
+
+24. API DESIGN
+-------------
+Create REST APIs with clear versioning, such as /api/v1.
+
+Expected API areas:
+- customers/projects/facilities/structures.
+- scope/take-off/modules/milestones/tasks.
+- data requests/packages/files/imports.
+- assets/hierarchy/identifiers.
+- quality rules/issues/reports.
+- documents/drawings/P&IDs.
+- valves/inspections/work packs/anomalies/risks/media.
+- maps/coordinates.
+- DXF extraction.
+- 3D models/components/mappings.
+- workshops/actions.
+- reviews/approvals.
+- change requests.
+- go-live.
+- support.
+- SOP/training/mentoring/lessons.
+- product feedback.
+- audit log.
+- demo seed/reset.
+
+API requirements:
+- Typed request/response schemas.
+- Input validation.
+- Consistent error format.
+- Pagination for list endpoints.
+- Search/filter/sort with safe allowlists.
+- Appropriate HTTP status codes.
+- Transactional import/approval/change workflows.
+- OpenAPI descriptions.
+- No business logic hidden in frontend.
+- No unrestricted SQL or file path input from clients.
+
+25. FRONTEND UX AND DESIGN QUALITY
+----------------------------------
+Use a professional industrial/engineering SaaS style:
+- Clear information hierarchy.
+- Neutral base palette with restrained accent colors.
+- Consistent spacing, typography, cards, tables, status indicators.
+- Severity colors used consistently.
+- Avoid excessive decorative gradients or flashy animations.
+- Responsive for desktop and tablet; key workflows usable on mobile.
+- Tables should have loading, empty, error, pagination, sorting, and filtering.
+- Forms should show inline validation and preserve user input on recoverable errors.
+- Confirm destructive actions.
+- Use accessible labels, keyboard focus, and contrast.
+- Provide tooltips or help text for engineering/implementation terms.
+- Include a glossary for terms such as P&ID, SAP ID, asset hierarchy, take-off, import batch, accepted exception, and go-live readiness.
+- Never display unexplained acronyms as if every user knows them.
+
+26. REQUIRED END-TO-END DEMONSTRATION SCENARIO
+---------------------------------------------
+Create a seed scenario that can be replayed from beginning to end.
+
+Initial customer package should intentionally contain realistic, synthetic imperfections:
+- Asset register with valid assets and a duplicate tag.
+- SAP/equipment export with one mismatched identifier.
+- Valve register with a reference to an unknown asset.
+- P&ID tag list with a tag missing from the asset register and a conflicting tag.
+- Inspection record with a missing asset reference.
+- Anomaly linked to a valid asset.
+- Work pack with an incomplete link.
+- Document package with at least one missing required document or revision issue.
+- Survey/coordinate data with one missing coordinate and one out-of-bounds point.
+- Model component tags with at least one unmatched tag.
+- A scope-change request that adds assets/data beyond the agreed scope.
+- A customer review that requires one correction before approval.
+- A post-go-live request that demonstrates a data fix versus a software bug.
+
+Scenario workflow:
+1. Open the project kickoff.
+2. Confirm contracted modules and asset limit.
+3. Review structure take-off.
+4. Create/send data requests.
+5. Receive synthetic packages and register source versions.
+6. Preview/import data.
+7. Run data audit and view quality findings.
+8. Resolve or accept findings with notes and ownership.
+9. Build/validate hierarchy.
+10. Reconcile SAP, asset tags, valve tags, and P&ID references.
+11. Link documents, inspections, work packs, anomalies, risk, and media.
+12. Review coordinate issues on the 2D map.
+13. Load prepared model and review asset/component mappings.
+14. Record specialist handoff/QA feedback.
+15. Track module acceptance criteria and blockers.
+16. Conduct workshop and assign follow-up actions.
+17. Submit hierarchy/key-data review to customer.
+18. Process a scope change and show timeline/asset-limit impact.
+19. Complete go-live checklist and record customer sign-off.
+20. Create a post-go-live update request.
+21. Triage a support issue, classify data fix vs bug, verify and close.
+22. Review SOPs, training tasks, lessons learned, and product feedback.
+23. Generate final implementation and data quality reports.
+
+The seeded scenario must be internally consistent. A reset should restore the original state and allow the scenario to be replayed.
+
+27. TESTING REQUIREMENTS
+-----------------------
+Unit tests:
+- Data validation rules.
+- Quality score formula.
+- Identifier matching/reconciliation.
+- Hierarchy integrity/circular reference detection.
+- Coordinate validation.
+- Module acceptance calculation.
+- Scope/asset limit logic.
+- Change request impact.
+- Go-live readiness logic.
+- Support issue classification/status transitions.
+- Import parsing and rejection behavior.
+- Audit event creation.
+
+API tests:
+- CRUD and validation.
+- Import preview/commit/rollback behavior.
+- Approval permissions and transitions.
+- Scope change workflow.
+- File upload security checks.
+- Report endpoints.
+- Demo reset.
+
+Frontend tests:
+- Form validation.
+- Table filtering/sorting.
+- Workflow status transitions.
+- Empty/error/loading states.
+- Data quality issue actions.
+- Review/sign-off interactions.
+
+Playwright end-to-end:
+- Load demo.
+- Navigate through project kickoff.
+- Import sample data.
+- Run audit.
+- Resolve a finding.
+- Review asset hierarchy.
+- Inspect P&ID reconciliation.
+- View map.
+- View 3D model if sample asset available.
+- Process change request.
+- Complete readiness/sign-off.
+- Create and close support issue.
+- Export a report.
+
+Quality gates:
+- Tests pass.
+- Lint/type checks pass.
+- No console errors in core flows.
+- No dead buttons.
+- No hardcoded fake dashboard metrics.
+- No broken navigation.
+- Seed/reset is repeatable.
+- README setup works from a clean clone.
+
+28. SECURITY, DATA HANDLING AND RELIABILITY
+-------------------------------------------
+- Validate all inputs server-side.
+- Sanitize filenames and user-entered text where relevant.
+- Prevent path traversal and unsafe file access.
+- Configure upload limits.
+- Do not execute uploaded files.
+- Do not expose secrets in frontend or logs.
+- Use parameterized queries/ORM.
+- Apply CORS narrowly for local development.
+- Use environment-based configuration.
+- Add sensible database constraints.
+- Handle database/API failures gracefully.
+- Use backups/export for demo data where practical.
+- Avoid destructive resets outside explicitly selected demo data.
+- Keep a clear distinction between demo and production configuration.
+- Document any insecure demo-only authentication shortcuts.
+
+29. PROJECT DOCUMENTATION AND PORTFOLIO DELIVERABLES
+-----------------------------------------------------
+The repository must contain:
+1. Working application.
+2. Complete README with installation, environment, run, test, seed, reset, and troubleshooting instructions.
+3. Architecture diagram or written architecture overview.
+4. Data dictionary.
+5. Data quality rule catalogue and scoring formula.
+6. User guide with screenshots if available.
+7. Implementation workflow/case study.
+8. JD coverage matrix mapping each relevant job responsibility to:
+   - App feature.
+   - Demonstration workflow.
+   - Evidence/report/screenshot.
+9. Synthetic sample data and explanation.
+10. Known limitations and honest scope boundaries.
+11. Test strategy and test results.
+12. Demo script for a 10–15 minute walkthrough.
+13. Professional project brief suitable for sharing with a recruiter/contact.
+14. Example generated reports.
+15. SOP examples.
+16. Go-live readiness report.
+17. P&ID reconciliation and data quality report.
+18. Automated test report.
+
+The project brief must not claim actual customer deployment or offshore production experience. Phrase it as a self-directed portfolio simulation based on implementation responsibilities.
+
+30. JOB DESCRIPTION COVERAGE MATRIX
+----------------------------------
+Create docs/jd_coverage_matrix.md with rows for:
+- Kickoff and scope.
+- Contracted modules and asset limits.
+- Structure take-off.
+- Customer data requests.
+- Raw data audit.
+- Field layouts and P&IDs.
+- Tag/SAP/valve registers.
+- Asset hierarchy.
+- Data loading and contextual linking.
+- Documents, anomalies, inspection work packs, media and risk.
+- 2D map and survey coordinates.
+- AutoCAD/DXF line data.
+- 3D model breakdown/tagging and specialist coordination.
+- Module completion measures.
+- Timeline/status and technical workshops.
+- Scope management.
+- Customer hierarchy/key data sign-off.
+- Post-go-live updates and issue triage.
+- SOPs.
+- Co-op/junior task review.
+- Internal tools/scripts/automation/AI-assisted workflows.
+- Product feedback.
+For each row, specify implementation status, exact screen/workflow, and evidence. Do not mark an item “covered” if it is only planned or represented by a static mockup.
+
+31. DEVELOPMENT PHASES AND ACCEPTANCE GATES
+------------------------------------------
+Phase 0 — Repository assessment and planning
+- Inspect existing repository.
+- Preserve existing working code.
+- Create task breakdown and architecture.
+- Confirm local environment and dependencies.
+
+Phase 1 — Foundation
+- Project structure.
+- Docker Compose/PostgreSQL.
+- FastAPI app.
+- React/TypeScript app.
+- Database migrations.
+- Environment configuration.
+- Health checks.
+- CI basics.
+
+Phase 2 — Project/customer/scope
+- Customer, project, facility, structures.
+- Take-off, asset limits, modules, milestones.
+- Kickoff checklist and data request tracker.
+- Seed data.
+
+Phase 3 — File intake and asset foundation
+- File storage metadata.
+- Import wizard.
+- Asset register and hierarchy.
+- Identifier mapping.
+- Source traceability.
+
+Phase 4 — Data audit and reconciliation
+- Validation rule engine.
+- Quality issues and score.
+- SAP/tag/valve/P&ID reconciliation.
+- Resolution workflow and reports.
+
+Phase 5 — Engineering records and documents
+- Document register.
+- P&ID review.
+- Valves, inspections, work packs, anomalies, risks, media.
+- Asset profile integration.
+
+Phase 6 — Map and DXF
+- Coordinate import/validation.
+- 2D map.
+- Limited DXF extraction and preview.
+
+Phase 7 — Lightweight 3D
+- Prepared GLB/glTF viewer.
+- Component-to-asset linking.
+- QA and specialist handoff.
+
+Phase 8 — Implementation management
+- Modules, acceptance criteria, milestones, actions, workshops.
+- Customer reviews/sign-offs.
+- Change control.
+- Go-live readiness.
+
+Phase 9 — Post-go-live and knowledge
+- Support workflow.
+- SOPs, training, mentoring tasks.
+- Lessons learned and product feedback.
+- Automation and optional AI assistance.
+
+Phase 10 — Reports, tests and portfolio polish
+- All reports and exports.
+- Unit/API/UI/E2E tests.
+- JD matrix.
+- User guide and demo script.
+- Final review for consistency, accessibility, and honest scope.
+
+At the end of each phase:
+- Run all relevant tests.
+- Fix failures.
+- Update docs.
+- Provide a concise change summary.
+- List remaining tasks and known limitations.
+- Do not move on while core acceptance checks fail unless the blocker is documented.
+
+32. DEFINITION OF DONE
+----------------------
+The project is complete only when:
+- A fresh developer can clone and run it using README instructions.
+- Database migrations work.
+- Demo seed and reset work repeatedly.
+- The main end-to-end workflow can be demonstrated without manual database edits.
+- The app uses real persisted records for dashboard metrics.
+- Imports preserve source traceability and show rejected rows.
+- Data quality findings are rule-based, actionable, and resolvable.
+- Asset hierarchy and linked engineering records work.
+- P&ID tag review and register reconciliation work.
+- 2D map and coordinate QA work with synthetic data.
+- Limited DXF feature is honest and functional for supported entities.
+- Supplied/prepared 3D model can be viewed and linked where supported.
+- Scope change, customer review, go-live, and support workflows are functional.
+- Reports are generated from actual project data.
+- Automated tests and CI pass.
+- Documentation, JD coverage matrix, and portfolio materials are complete.
+- No fake functionality, unexplained placeholders, or unsupported claims remain.
+
+33. NON-NEGOTIABLE PROJECT BOUNDARIES
+-------------------------------------
+Do not:
+- Turn this into a generic dashboard-only project.
+- Build a full CAD-to-3D converter.
+- Spend most effort on professional 3D modelling.
+- Claim the app is Enaimco’s actual software or reproduces proprietary internals.
+- Claim real offshore customer deployment.
+- Use real facility/customer data.
+- Make AI the core product or allow it to make engineering approvals.
+- Use random quality scores or fake completion metrics.
+- Ignore source traceability.
+- Silently accept scope changes.
+- Remove requirements from this specification without the project owner’s approval.
+- Leave important screens as static mockups.
+- Generate untested code and declare the project complete.
+
+34. COPILOT EXECUTION PROMPT
+----------------------------
+After reading this specification, begin by inspecting the current repository. Then:
+A. Summarize the repository state and identify existing code to preserve.
+B. Create a detailed implementation checklist linked to the sections in this file.
+C. Propose the architecture and initial database schema.
+D. Identify any genuinely blocking choices; otherwise proceed using this specification.
+E. Implement Phase 0 and Phase 1 first.
+F. Run tests and report results.
+G. Continue phase by phase, maintaining a checklist and updating documentation.
+H. At every step, prioritize an integrated, working implementation over superficial breadth.
+I. Never omit a requirement silently. If a feature is deferred, record it in a visible “not yet implemented” list and do not mark the project complete.
+J. Keep this file as the project’s master specification. If it is copied into the repository, name it PROJECT_SPECIFICATION.txt and keep it synchronized with the implementation.
+
+END OF MASTER SPECIFICATION
